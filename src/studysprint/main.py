@@ -3,7 +3,6 @@
 
 tasks = []
 
-
 def add_task():
     """Ask the user for task details and add a task."""
     title = input("Enter task title: ").strip()
