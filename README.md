@@ -4,13 +4,21 @@ A lightweight command-line study task manager built with Python.
 
 StudySprint is a learning project focused on practising Python fundamentals through a small, useful application.
 
+## Implemented features
+
+- Add tasks with a title and subject
+- View saved tasks and their completion status
+- Mark tasks as completed
+- Validate empty task details and invalid task selections
+- Save tasks locally in JSON
+- Load saved tasks when the application starts
+- Handle missing, empty, and invalid JSON files
+
 ## Planned features
 
-- Add tasks with a title, subject, and deadline
-- View and organise tasks
-- Mark tasks as complete
+- Add task deadlines
 - Identify upcoming and overdue tasks
-- Save tasks locally in JSON
+- Improve task organisation
 
 ## Project structure
 
@@ -32,7 +40,7 @@ StudySprint/
 
 - Python 3.12 or later
 
-The first version will use Python's standard library, so no third-party packages are required.
+StudySprint currently uses Python's standard library. No third-party packages are required.
 
 ## Running the application
 
@@ -42,14 +50,14 @@ From the repository root:
 python3 src/studysprint/main.py
 ```
 
-## Development
+## Running tests
 
-Run the test suite with:
+From the repository root:
 
 ```bash
-python3 -m unittest discover -s tests
+python3 -m unittest discover -s tests -v
 ```
 
 ## Project status
 
-Early development. Features will be added incrementally, with tests and documentation as the project grows.
+The initial CLI task manager is implemented, with automated tests covering its main functionality. Further features will be added incrementally.
