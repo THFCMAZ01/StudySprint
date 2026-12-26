@@ -1,7 +1,54 @@
 """Application entry point for StudySprint."""
 
+import json
 
-tasks = []
+
+def load_tasks():
+    """Load saved tasks from the JSON file."""
+    try:
+        with open("data/tasks.json", "r") as file:
+            content = file.read()
+
+        if not content.strip():
+            return []
+
+        loaded_tasks = json.loads(content)
+
+        # Find the highest existing task ID.
+        existing_ids = [
+            task["id"]
+            for task in loaded_tasks
+            if "id" in task and type(task["id"]) is int
+        ]
+
+        next_id = max(existing_ids, default=0) + 1
+
+        # Assign IDs to older tasks that don't have them.
+        for task in loaded_tasks:
+            if "id" not in task:
+                task["id"] = next_id
+                next_id += 1
+
+        return loaded_tasks
+
+    except FileNotFoundError:
+        return []
+
+    except json.JSONDecodeError:
+        raise SystemExit(
+            "Error: tasks.json contains invalid JSON. "
+            "Your saved data has not been changed."
+        )
+
+
+def save_tasks(tasks):
+    """Save tasks to the JSON file."""
+    with open("data/tasks.json", "w") as file:
+        json.dump(tasks, file, indent=4)
+
+
+tasks = load_tasks()
+
 
 def add_task():
     """Ask the user for task details and add a task."""
@@ -12,13 +59,20 @@ def add_task():
         print("Title and subject cannot be empty.")
         return
 
+    next_id = max(
+        (task["id"] for task in tasks),
+        default=0
+    ) + 1
+
     task = {
+        "id": next_id,
         "title": title,
         "subject": subject,
         "completed": False
     }
 
     tasks.append(task)
+    save_tasks(tasks)
     print("Task added successfully!")
 
 
@@ -30,15 +84,17 @@ def view_tasks():
 
     print("\n--- Your Tasks ---")
 
-    for number, task in enumerate(tasks, start=1):
+    for task in tasks:
         status = "Completed" if task["completed"] else "Pending"
 
-        print(f"{number}. {task['title']}")
+        print(f"ID: {task['id']}")
+        print(f"   Title: {task['title']}")
         print(f"   Subject: {task['subject']}")
         print(f"   Status: {status}")
 
 
 def complete_task():
+    """Mark a selected task as completed using its ID."""
     if not tasks:
         print("No tasks available.")
         return
@@ -46,15 +102,23 @@ def complete_task():
     view_tasks()
 
     try:
-        choice = int(input("Enter task number to complete: "))
+        choice = int(input("Enter task ID to complete: "))
 
-        if choice < 1 or choice > len(tasks):
-            print("Invalid task number.")
+        selected_task = next(
+            (task for task in tasks if task["id"] == choice),
+            None
+        )
+
+        if selected_task is None:
+            print("Invalid task ID.")
             return
-        elif tasks[choice - 1]["completed"]:
+
+        if selected_task["completed"]:
             print("This task is already completed.")
             return
-        tasks[choice - 1]["completed"] = True
+
+        selected_task["completed"] = True
+        save_tasks(tasks)
         print("Task marked as completed!")
 
     except ValueError:
